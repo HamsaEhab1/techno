@@ -9,3 +9,7 @@
 ✓ Ready in 1640ms
 ✓ Running next.config.ts took 115ms
 
+ GET / 200 in 1060ms (next.js: 588ms, application-code: 472ms)
+ GET / 200 in 153ms (next.js: 19ms, application-code: 133ms)
+ GET / 200 in 289ms (next.js: 72ms, application-code: 216ms)
+ GET / 200 in 236ms (next.js: 12ms, application-code: 224ms)

@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  fullName     String
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  preferences  Preference[]
+}
+
+model Institution {
+  id                  String       @id @default(cuid())
+  name                String       @unique
+  previousMinimumScore Float
+  preferences         Preference[]
+}
+
+model Preference {
+  id               String      @id @default(cuid())
+  userId           String
+  institutionId    String
+  preferenceNumber Int
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution      Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, preferenceNumber])
+  @@unique([userId, institutionId])
+  @@index([userId])
+}

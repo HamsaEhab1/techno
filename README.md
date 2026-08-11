@@ -37,8 +37,8 @@ Double-click `start.bat` — it installs dependencies, sets up the database, and
 Copy `.env.example` to `.env` if it does not exist:
 
 ```
-DATABASE_URL="file:./dev.db"
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DBNAME?sslmode=require"
 AUTH_SECRET=replace-me-with-a-long-random-secret
 ```
 
-The SQLite database file is created inside `prisma/`.
+`DATABASE_URL` must point to a PostgreSQL database (e.g. a free Neon or Supabase instance). The app is deployed on Vercel.

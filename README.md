@@ -38,7 +38,28 @@ Copy `.env.example` to `.env` if it does not exist:
 
 ```
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DBNAME?sslmode=require"
+DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/DBNAME?sslmode=require"
 AUTH_SECRET=replace-me-with-a-long-random-secret
 ```
 
-`DATABASE_URL` must point to a PostgreSQL database (e.g. a free Neon or Supabase instance). The app is deployed on Vercel.
+- `DATABASE_URL` — PostgreSQL connection string (pooled/connection-pooler URL if your host provides one).
+- `DIRECT_URL` — the same database using a direct, non-pooled connection (Prisma uses it to run migrations).
+- `AUTH_SECRET` — any long random string, e.g. `openssl rand -hex 32`.
+
+## Deploy on Vercel
+
+1. Create a free Postgres database:
+   - **Vercel Postgres (Neon)**: in your Vercel project, open the **Storage** tab → **Create Database** → **Postgres** (free plan) → attach it to the project. Vercel adds the env vars automatically.
+   - Or **Neon** / **Supabase** directly and copy its connection strings.
+2. Set the project's environment variables (Settings → Environment Variables):
+   - `DATABASE_URL` (the pooled/HTTP-safe connection string, if any)
+   - `DIRECT_URL` (the direct connection string)
+   - `AUTH_SECRET`
+3. Push the repo to GitHub and import it in Vercel. The build runs `prisma generate && prisma migrate deploy && next build`, so tables are created automatically on first deploy.
+4. **One-time seed** (populates the ~180 institutions). From your local machine with the same env vars set, run:
+
+   ```bash
+   npm run db:seed
+   ```
+
+5. Deploy again (or open the app) and you're live.

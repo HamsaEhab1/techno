@@ -33,3 +33,6 @@ prisma/dev.db-journal
 
 # generated prisma client
 src/generated/
+
+.vercel
+.env*

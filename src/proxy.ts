@@ -3,7 +3,7 @@ import { verifySession } from "@/lib/session-token";
 import { SESSION_COOKIE } from "@/lib/constants";
 
 const PROTECTED_PREFIXES = ["/dashboard"];
-const AUTH_PAGES = ["/login", "/signup"];
+const LOGIN_PAGE = "/login";
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -14,11 +14,11 @@ export async function proxy(request: NextRequest) {
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix),
   );
-  const isAuthPage = AUTH_PAGES.some((page) => pathname === page);
+  const isAuthPage = pathname === LOGIN_PAGE;
 
   if (isProtected && !session) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = LOGIN_PAGE;
     url.searchParams.set("from", pathname);
     return NextResponse.redirect(url);
   }

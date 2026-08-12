@@ -41,6 +41,18 @@ export const addPreferenceSchema = z.object({
     ),
 });
 
+export const reorderPreferenceSchema = z.object({
+  id: z.string().min(1, "يرجى اختيار رغبة."),
+  targetPreferenceNumber: z
+    .number()
+    .int()
+    .min(1, `رقم الرغبة يجب أن يكون بين 1 و${MAX_PREFERENCES}.`)
+    .max(
+      MAX_PREFERENCES,
+      `رقم الرغبة يجب أن يكون بين 1 و${MAX_PREFERENCES}.`,
+    ),
+});
+
 export const updatePreferenceSchema = z
   .object({
     institutionId: z.string().min(1).optional(),
@@ -63,3 +75,4 @@ export type SignupInput = z.infer<typeof signupSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type AddPreferenceInput = z.infer<typeof addPreferenceSchema>;
 export type UpdatePreferenceInput = z.infer<typeof updatePreferenceSchema>;
+export type ReorderPreferenceInput = z.infer<typeof reorderPreferenceSchema>;

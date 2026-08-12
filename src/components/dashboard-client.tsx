@@ -217,6 +217,51 @@ export function DashboardClient({ user }: { user: SessionUser }) {
     }
   }
 
+  async function handleReorder(fromSlot: number, toSlot: number) {
+    const source = prefs.find((p) => p.preferenceNumber === fromSlot);
+    if (!source) return;
+    const target = prefs.find((p) => p.preferenceNumber === toSlot);
+
+    const swapInState = (sourceSlot: number, targetSlot: number) =>
+      setPrefs((prev) =>
+        prev
+          .map((p) => {
+            if (p.id === source.id) return { ...p, preferenceNumber: targetSlot };
+            if (target && p.id === target.id) {
+              return { ...p, preferenceNumber: sourceSlot };
+            }
+            return p;
+          })
+          .sort((a, b) => a.preferenceNumber - b.preferenceNumber),
+      );
+
+    swapInState(fromSlot, toSlot);
+    setSaving("saving");
+    try {
+      const res = await fetch(`${API.preferences}/reorder`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: source.id, targetPreferenceNumber: toSlot }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(data?.error ?? "تعذر حفظ التغييرات. حاول مرة أخرى.");
+      }
+      setPrefs((prev) =>
+        prev
+          .filter((p) => p.id !== source.id)
+          .concat(data.preferences)
+          .sort((a, b) => a.preferenceNumber - b.preferenceNumber),
+      );
+      toast.success(target ? "تم تبديل الرغبتين بنجاح." : "تم نقل الرغبة بنجاح.");
+      markSaved();
+    } catch (err) {
+      swapInState(toSlot, fromSlot);
+      toast.error(err instanceof Error ? err.message : "تعذر حفظ التغييرات. حاول مرة أخرى.");
+      setSaving("idle");
+    }
+  }
+
   async function handleConfirmMove() {
     if (!moveCandidate) return;
     const candidate = moveCandidate;
@@ -334,6 +379,7 @@ export function DashboardClient({ user }: { user: SessionUser }) {
                 onSelectSlot={openAddModal}
                 onEdit={openEditModal}
                 onDelete={requestDelete}
+                onReorder={handleReorder}
               />
             </div>
           </motion.div>
